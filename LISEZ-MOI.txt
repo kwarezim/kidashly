@@ -1,0 +1,81 @@
+FAVORISMAC — version 6 (voir LISEZ-MOI-V6.txt pour installation native)
+
+MISE À JOUR
+1. Fermer la V1 (Ctrl+C dans le Terminal).
+2. Sauvegarder ~/Documents/FavorisMac avant toute migration.
+3. Décompresser ce ZIP dans un nouveau dossier et lancer Lancer.command.
+   Si macOS bloque le double-clic : dans Terminal, taper bash suivi d'un espace,
+   glisser Lancer.command dans Terminal puis Entrée. Python 3 est nécessaire.
+4. Le navigateur ouvre http://127.0.0.1:8765. Les Markdown de la V1 sont relus
+   automatiquement (même dossier de données). Garder le Terminal ouvert pour éditer.
+
+ICÔNES
+• Catalogues d’icônes > saisir iconoir, lucide, logos, mdi ou simple-icons > Télécharger.
+  Les collections sont téléchargées depuis GitHub et conservées dans icons/collections.
+  Si ce téléchargement échoue, télécharger le fichier JSON voulu depuis
+  https://github.com/iconify/icon-sets/tree/master/json puis l'importer manuellement.
+• Modifier un favori > rechercher un mot-clé anglais (home, calendar, train) ou un
+  identifiant exact (iconoir:home). Quelques mots français sont traduits.
+  La recherche consulte d'abord les collections locales et le cache, puis l'API
+  Iconify avec serveurs de secours. Les SVG choisis sont intégrés dans le Markdown.
+• Alternative : télécharger le SVG sur iconoir.com ou icon-sets.iconify.design,
+  importer le fichier ou coller son code SVG. Les SVG actifs sont refusés.
+• Télécharger favicon : tente /favicon.ico directement sur le site sélectionné.
+  Le bouton Récupérer les favicons fait de même pour les favoris sans icône.
+  Aucun envoi de noms de domaines à un service tiers pour cette opération.
+• Sans image disponible, une initiale colorée est générée localement.
+• Exporter HTML : propose de télécharger les anciennes images distantes, puis
+  intègre les images disponibles en base64. Les échecs utilisent une initiale locale.
+  Le fichier home.html n'a besoin d'aucune connexion pour afficher ses images.
+  Les sites liés et la recherche Google nécessitent bien sûr leur propre connexion.
+
+IMPORT START.ME
+Dans Start.me : icône utilisateur > Account details > Data > Exports > sélectionner
+les pages > Export > Export bookmarks > Download (fichier HTML).
+Dans FavorisMac : Importer Start.me / HTML > sélectionner le fichier > choisir
+Fusionner ou Remplacer > Analyser et importer > confirmer > Enregistrer.
+Les dossiers imbriqués deviennent des catégories dont le nom contient le chemin.
+Les noms, URL, descriptions et images présentes dans l'export sont repris lorsque
+compatibles. Les doublons d'URL sont ignorés au sein d'une même catégorie.
+La disposition originale, les widgets et les couleurs ne sont pas importés.
+
+UTILISATION
+• + Catégorie : créer un cadre, régler sa couleur et son affichage.
+• + dans le cadre : créer un favori. Survoler puis cliquer sur le crayon pour modifier.
+• Glisser le titre pour déplacer un cadre, glisser le coin inférieur droit pour
+  redimensionner. Une collision annule le déplacement.
+• Enregistrer : écrit ~/Documents/FavorisMac/categories/*.md et configuration.md.
+• Relire Markdown : recharge les données. Conserver la structure des métadonnées JSON.
+• Exporter HTML : produit ~/Documents/FavorisMac/home.html. Copier son URL file://
+  dans les paramètres de page d'accueil du navigateur. Réexporter après modification.
+• Les données restent locales, sauf les téléchargements d'icônes demandés.
+• Les licences des collections d'icônes s'appliquent (consulter le catalogue source).
+
+LIMITES
+Application Python locale avec interface web, pas une application .app native.
+Les tests de syntaxe et les tests Python (import HTML, catalogue local, SVG, Markdown)
+ont réussi. Le test graphique complet a été bloqué par l'environnement de test.
+Les API distantes et le fichier Start.me réel n'ont pas été testés en direct.
+
+V3 — Présentation et ordre des favoris
+- Glisser un favori sur la moitié gauche/droite d'un autre (haut/bas en liste) pour l'insérer avant/après. Déposer sur une zone vide du même cadre pour le placer à la fin. Effacer la recherche avant de réordonner.
+- Roue dentée du cadre : neuf présentations avec aperçu immédiat. Les anciens modes restent compatibles.
+- Enregistrer pour conserver l'ordre et les modes dans Markdown ; Exporter HTML pour actualiser la page d'accueil.
+- Les fonctionnalités V2 restent présentes. Le déplacement entre catégories via le formulaire est conservé.
+
+V4 — Déplacement entre catégories
+- Glisser un favori vers un autre cadre : déposer avant/après un favori, sur une zone vide ou sur le titre (ajout à la fin, même cadre replié).
+- Le cadre cible est surligné. Le lien, le nom, le commentaire et l’icône restent inchangés.
+- Effacer la recherche avant de déplacer, puis Enregistrer et Exporter HTML.
+
+V5 — Publication live en lecture seule
+- Éditeur : http://127.0.0.1:8765/
+- Page publiée : http://127.0.0.1:8765/live
+- Enregistrer publie automatiquement un instantané HTML autonome dans live.html.
+- À la première utilisation de la V5, cliquer sur Enregistrer pour publier.
+- La page live vérifie toutes les 3 secondes si une nouvelle version existe et se recharge si nécessaire.
+- Aucun bouton de modification sur cette page. Les liens, la recherche et le repli des cadres restent utilisables.
+- Le serveur doit rester démarré ; il écoute uniquement sur 127.0.0.1.
+- Exporter HTML reste disponible pour un fichier autonome utilisable sans serveur.
+- Les modifications non enregistrées ne sont pas publiées. Les icônes non locales utilisent la vignette de secours, comme dans l’export.
+- La lecture seule concerne la page publiée, pas un système de contrôle d’accès : l’éditeur reste accessible sur le même Mac.

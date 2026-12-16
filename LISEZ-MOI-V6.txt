@@ -1,0 +1,37 @@
+FAVORISMAC V6 — Installation macOS
+
+1. Sauvegarder ~/Documents/FavorisMac et arrêter la V5 (Ctrl+C dans le Terminal).
+2. Prérequis : Python 3.8+ et outils de ligne de commande Apple (xcode-select --install).
+   Sur Mac, installer Python depuis python.org si nécessaire. Une installation Python
+   stable est préférable (éviter un environnement virtuel temporaire).
+3. Double-cliquer sur Installer.command (ou le lancer avec bash depuis Terminal).
+   Le menu natif Swift/AppKit est compilé et signé localement (signature ad hoc).
+   Aucun sudo ni dépendance Python externe nécessaire.
+4. Une étoile apparaît dans la barre de menus. ★ = actif, ☆ = indisponible.
+   L’installateur ouvre la publication live. Le navigateur n’est pas ouvert au login.
+
+Les deux LaunchAgents démarrent à l’ouverture de session de cet utilisateur.
+Le serveur tourne sans Terminal, redémarre automatiquement après un crash et reste
+limité à 127.0.0.1. Arrêter via le menu décharge le service pour la session en cours;
+il sera relancé à la prochaine ouverture de session. Quitter le menu ne stoppe pas
+le serveur. Pour rouvrir le menu : ~/Applications/FavorisMac.app (Finder).
+
+Éditeur : http://127.0.0.1:8765/
+Publication : http://127.0.0.1:8765/live
+Données inchangées : ~/Documents/FavorisMac
+Code installé : ~/Library/Application Support/FavorisMac
+Journaux : ~/Library/Logs/FavorisMac
+
+Si macOS refuse l’accès au dossier Documents au processus Python lancé en arrière-plan,
+consulter les journaux et Réglages système > Confidentialité et sécurité > Fichiers
+et dossiers. Autoriser l’accès à Documents pour le processus concerné si proposé.
+Ne pas accorder d’accès intégral au disque par défaut. Le lancement manuel via
+Lancer.command reste possible après arrêt du service. Selon la version de macOS,
+une autorisation supplémentaire pour les éléments d’ouverture peut être nécessaire.
+
+Désinstallation : Desinstaller.command arrête et supprime les deux services et
+l’application installée. Les données Markdown, les icônes et les journaux restent.
+Pour réinstaller ou mettre à jour : relancer Installer.command.
+
+Tests : syntaxe Swift (parse seulement), scripts shell et Python, serveur HTTP local.
+La compilation AppKit, les permissions et launchctl n’ont pas été testés sur macOS.
