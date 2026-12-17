@@ -14,6 +14,8 @@ Il te faut Python 3.8 ou plus récent et les outils en ligne de commande Apple. 
 
 L’installateur compile le menu natif Swift/AppKit sur ton Mac. Le menu et le serveur Python démarrent ensuite à l’ouverture de session. Pour essayer KiDashly sans installer ces services, lance `bash Lancer.command` et garde le Terminal ouvert.
 
+Pour tester en parallèle de l’application installée, lance `bash Lancer.command 8766` et ouvre [l’éditeur de test](http://127.0.0.1:8766/). Chaque port différent de 8765 utilise son propre dossier (`~/Documents/KiDashly-test-8766` pour cet exemple), sauf si tu définis explicitement `KIDASHLY_HOME`. Arrête le test avec Ctrl+C.
+
 ## Créer ta première page
 
 1. Ouvre [l’éditeur](http://127.0.0.1:8765/). Crée une catégorie, puis ajoute tes premiers liens. Pour reprendre tes favoris existants, utilise **Importer Start.me / HTML** et choisis de fusionner ou de remplacer les données.
@@ -26,6 +28,12 @@ L’installateur compile le menu natif Swift/AppKit sur ton Mac. Le menu et le s
 | Emporter une copie de ta page | **Exporter HTML** pour créer `home.html` avec les images disponibles intégrées. Relance l’export pour inclure les changements suivants. |
 
 Le serveur écoute uniquement sur `127.0.0.1`. La page locale masque les commandes de modification, mais l’éditeur reste accessible sur le même Mac. Le téléchargement d’icônes et la consultation des sites liés peuvent nécessiter une connexion Internet.
+
+## Galeries
+
+Clique sur **＋ Image**, choisis une ou plusieurs images (3 Mo maximum chacune), puis sélectionne l’alignement vertical ou horizontal. La roue dentée permet de compléter ou réorganiser la galerie. Clique sur une miniature pour voir l’original.
+
+Après **Enregistrer**, les fichiers sont dans le sous-dossier `images` du dossier de données. Les catégories Markdown y font référence par nom de fichier. Sauvegarde et restaure le dossier de données entier, images comprises. Les images identiques partagent un fichier ; retirer une image du bloc ne supprime pas le fichier. L’export HTML reste autonome.
 
 ## Données et maintenance
 

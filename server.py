@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
-import json, re, os, uuid, hashlib, webbrowser, threading, urllib.request, urllib.parse
+import base64, json, re, os, uuid, hashlib, webbrowser, threading, urllib.request, urllib.parse
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from enhancements import Icons, parse_bookmarks, local_image, data_image, fetch, svg_clean
 ROOT=Path(__file__).resolve().parent
-DATA=Path(os.environ.get('KIDASHLY_HOME',str(Path.home()/'Documents'/'KiDashly'))).expanduser(); DATA.mkdir(parents=True,exist_ok=True)
+PORT=8765
+if __name__=='__main__':
+ import argparse
+ parser=argparse.ArgumentParser()
+ parser.add_argument('port', nargs='?', type=int, default=PORT)
+ PORT=parser.parse_args().port
+ if not 1 <= PORT <= 65535:
+  parser.error('Le port doit être compris entre 1 et 65535.')
+folder='KiDashly' if PORT==8765 else f'KiDashly-test-{PORT}'
+DATA=Path(os.environ.get('KIDASHLY_HOME',str(Path.home()/'Documents'/folder))).expanduser(); DATA.mkdir(parents=True,exist_ok=True)
 CAT=DATA/'categories'; CAT.mkdir(exist_ok=True)
 ICONS=Icons(DATA/'icons')
 LOCK=threading.RLock()
@@ -21,12 +30,39 @@ def atomic(p,s):
  t=p.with_suffix(p.suffix+'.tmp'); t.write_text(s,encoding='utf-8'); t.replace(p)
 def esc(s): return str(s).replace('\\','\\\\').replace('[','\\[').replace(']','\\]').replace('\n',' ')
 def unesc(s): return re.sub(r'\\(.)',r'\1',s)
+IMAGES=DATA/'images'
+IMAGE_EXT={'png':'png','jpeg':'jpg','gif':'gif','webp':'webp','svg+xml':'svg','x-icon':'ico'}
+
+def store_picture(src):
+ header,encoded=local_image(src).split(',',1)
+ ext=IMAGE_EXT[header.split('/')[1].split(';')[0]]
+ raw=base64.b64decode(encoded)
+ IMAGES.mkdir(exist_ok=True)
+ path=IMAGES/(hashlib.sha256(raw).hexdigest()+'.'+ext)
+ if not path.exists():
+  tmp=path.with_suffix('.tmp')
+  tmp.write_bytes(raw)
+  tmp.replace(path)
+ return path.name
+
+def read_picture(name):
+ if not re.fullmatch(r'[0-9a-f]{64}\.(png|jpg|gif|webp|svg|ico)',name):
+  raise ValueError('Nom de fichier image invalide')
+ path=IMAGES/name
+ if path.is_symlink() or not path.is_file():
+  raise ValueError('Image manquante ou invalide : '+name)
+ return data_image(path.read_bytes(),'image/svg+xml' if path.suffix=='.svg' else '')
+
 def save(d):
  keep=set()
  for c in d['categories']:
   key=c['id']; assert re.fullmatch(r'[a-zA-Z0-9-]+',key)
   p=CAT/(key+'.md'); keep.add(p)
   meta={k:v for k,v in c.items() if k not in ('links','name')}
+  if meta.get('image'):
+   meta['images']=[meta.pop('image')]
+  if meta.get('images'):
+   meta['images']=[store_picture(src) for src in meta['images']]
   lines=['---',json.dumps(meta,ensure_ascii=False),'---','# '+c['name'].replace('\n',' '),'']
   for l in c['links']:
    m={k:v for k,v in l.items() if k not in ('name','url')}
@@ -43,6 +79,10 @@ def load():
  d=json.loads(p.read_text(encoding='utf-8').splitlines()[1]); d['categories']=[]
  for p in sorted(CAT.glob('*.md')):
   lines=p.read_text(encoding='utf-8').splitlines(); c=json.loads(lines[1]); c['name']=lines[3][2:]; c['links']=[]
+  if c.get('image'):
+   c['images']=[c.pop('image')]
+  elif c.get('images'):
+   c['images']=[read_picture(name) for name in c['images']]
   for line in lines[4:]:
    if not line.startswith('- '): continue
    m=re.fullmatch(r'- \[((?:\\.|[^\\\]])*)\]\(<([^>]*)>\)(?: <!-- (.*?) -->)?',line)
@@ -102,6 +142,8 @@ class H(BaseHTTPRequestHandler):
    self.js({'error':'Introuvable'},404)
   except Exception as e: self.js({'error':str(e)},500)
 if __name__=='__main__':
- server=ThreadingHTTPServer(('127.0.0.1',8765),H); url='http://127.0.0.1:8765'; print('Éditeur : '+url+'\nLecture seule : '+url+'/live\nDonnées : '+str(DATA),flush=True); 
+ server=ThreadingHTTPServer(('127.0.0.1',PORT),H)
+ url=f'http://127.0.0.1:{PORT}'
+ print('Éditeur : '+url+'\nLecture seule : '+url+'/live\nDonnées : '+str(DATA),flush=True)
  if not os.environ.get('KIDASHLY_NO_BROWSER'): threading.Timer(.5,lambda:webbrowser.open(url)).start()
  server.serve_forever()

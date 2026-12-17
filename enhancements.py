@@ -5,9 +5,18 @@ from xml.etree import ElementTree as ET
 HOSTS=('https://api.iconify.design','https://api.simplesvg.com','https://api.unisvg.com')
 NAME=re.compile(r'[a-z0-9-]+:[a-z0-9-]+')
 
+def download_context():
+ context=ssl.create_default_context()
+ # Les installations python.org sur macOS peuvent ne pas avoir de bundle OpenSSL.
+ paths=ssl.get_default_verify_paths()
+ system_bundle=Path('/etc/ssl/cert.pem')
+ if not paths.cafile and not paths.capath and system_bundle.is_file():
+  context.load_verify_locations(cafile=str(system_bundle))
+ return context
+
 def fetch(url, limit=3_000_000, timeout=5):
  req=urllib.request.Request(url,headers={'User-Agent':'KiDashly/1.0','Accept':'*/*'})
- with urllib.request.urlopen(req,timeout=timeout) as r:
+ with urllib.request.urlopen(req,timeout=timeout,context=download_context()) as r:
   b=r.read(limit+1)
   if len(b)>limit: raise ValueError('Image ou réponse trop volumineuse')
   return b,r.headers.get_content_type()
