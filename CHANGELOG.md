@@ -1,6 +1,19 @@
 # Historique des versions de KiDashly
 
-## À paraître
+## 1.1 — 17 décembre 2026
+
+### Nouveautés
+
+- Les catégories adaptent leur hauteur au contenu et remontent dans leurs colonnes, avec 5 px d’espacement horizontal et vertical. La disposition se recalcule après une recherche, un repli ou un redimensionnement de la fenêtre.
+- Les [galeries](README.md#galeries) acceptent plusieurs images, en ligne ou en colonne. Tu peux modifier leur ordre, les retirer et ouvrir chaque original dans une fenêtre intégrée.
+- Les images des galeries sont enregistrées dans le sous-dossier `images` des données, sans dupliquer les fichiers identiques. L’export HTML reste autonome.
+- Le lanceur accepte un port personnalisé pour tester KiDashly en parallèle de l’installation principale, avec des données séparées par défaut.
+
+### Correctif
+
+- Si Python ne trouve pas son magasin de certificats, KiDashly utilise les certificats système de macOS pour télécharger les icônes par HTTPS sans désactiver la vérification SSL.
+
+### Migration
 
 - L’application, les services macOS et les dossiers de données et de journaux utilisent désormais le nom KiDashly. Pour reprendre une installation 1.0, consulte la [procédure de migration](README.md#migration-depuis-la-version-10).
 

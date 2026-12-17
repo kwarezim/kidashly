@@ -1,8 +1,17 @@
-# KiDashly
+# KiDashly 1.1
 
 KiDashly transforme tes favoris en page d’accueil personnalisée sur Mac. Tu organises tes liens dans un éditeur web local, puis tu choisis entre une page qui se met à jour à chaque enregistrement et un fichier HTML autonome.
 
 [Versions sur GitHub](https://github.com/kwarezim/kidashly/releases) · [Historique des nouveautés](CHANGELOG.md) · [Licence MIT](LICENSE)
+
+## Nouveautés de la version 1.1
+
+- **Catégories adaptatives** : les blocs s’ajustent au contenu et remontent automatiquement dans leur colonne, avec 5 px entre les blocs.
+- **[Galeries d’images](#galeries)** : dispose tes images à l’horizontale ou à la verticale et clique pour les voir en taille réelle. Les originaux sont sauvegardés avec tes données.
+- **Tests en parallèle** : lance une seconde instance sur un autre port avec son propre dossier de données.
+- **Icônes par URL** : KiDashly utilise les certificats de macOS si ceux de Python sont introuvables.
+
+Tu utilises la version 1.0 ? Consulte la [procédure de migration](#migration-depuis-la-version-10) avant l’installation.
 
 ## Installer sur macOS
 
@@ -46,7 +55,7 @@ Le code du serveur est installé dans `~/Library/Application Support/KiDashly`.
 
 ## Migration depuis la version 1.0
 
-Le changement de nom est disponible sur la branche principale après la publication de la version 1.0. Les anciens dossiers ne sont pas déplacés automatiquement.
+La version 1.1 adopte le nom KiDashly pour l’application, les services macOS et les dossiers. Les anciens dossiers ne sont pas déplacés automatiquement.
 
 1. Sauvegarde le dossier de données de la version 1.0 dans Documents. Si le serveur tourne dans Terminal, arrête-le avec Ctrl+C. Pour une installation native, lance `bash Desinstaller.command` **depuis les sources de la version 1.0** pour retirer les anciens services sans effacer tes données.
 2. Dans Finder, renomme l’ancien dossier de données en `KiDashly` dans Documents. Pour conserver l’historique des journaux au même endroit, fais de même dans `~/Library/Logs`. Si un dossier KiDashly existe déjà, sauvegarde les deux dossiers et compare leur contenu avant toute fusion.

@@ -98,7 +98,7 @@ class H(BaseHTTPRequestHandler):
  def do_GET(self):
   try:
    u=urllib.parse.urlsplit(self.path)
-   if u.path=='/api/health': return self.js({'app':'KiDashly','version':6})
+   if u.path=='/api/health': return self.js({'app':'KiDashly','version':7,'release':'1.1'})
    if u.path=='/': return self.out((ROOT/'editor.html').read_bytes(),'text/html; charset=utf-8')
    if u.path=='/api/data':
     with LOCK: return self.js({'data':load(),'folder':str(DATA),'published':live_page() is not None})
