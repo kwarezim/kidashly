@@ -8,7 +8,7 @@ KiDashly transforme tes favoris en page d’accueil personnalisée sur Mac. Tu o
 
 Il te faut Python 3.8 ou plus récent et les outils en ligne de commande Apple. Si ces outils manquent, lance `xcode-select --install` dans Terminal.
 
-1. Télécharge l’archive **Source code (zip)** depuis les versions sur GitHub et décompresse-la.
+1. Télécharge [les sources de la branche principale](https://github.com/kwarezim/kidashly/archive/refs/heads/main.zip) et décompresse-les. Si tu utilises déjà la version 1.0, suis d’abord la procédure de migration ci-dessous.
 2. Ouvre Terminal dans le dossier décompressé et lance `bash Installer.command`.
 3. Repère l’étoile dans la barre des menus. Elle indique si le serveur est disponible (★) ou indisponible (☆).
 
@@ -29,9 +29,19 @@ Le serveur écoute uniquement sur `127.0.0.1`. La page locale masque les command
 
 ## Données et maintenance
 
-KiDashly conserve le nom historique **FavorisMac** dans les fichiers installés et dans les anciennes notices.
+Le code du serveur est installé dans `~/Library/Application Support/KiDashly`.
 
-- Sauvegarde `~/Documents/FavorisMac` avant une mise à jour ou un import avec remplacement.
-- Pour rouvrir le menu, lance `~/Applications/FavorisMac.app`. Quitter le menu laisse le serveur actif.
-- En cas de problème, consulte `~/Library/Logs/FavorisMac` et la [notice d’installation](LISEZ-MOI-V6.txt).
+- Sauvegarde `~/Documents/KiDashly` avant une mise à jour ou un import avec remplacement.
+- Pour rouvrir le menu, lance `~/Applications/KiDashly.app`. Quitter le menu laisse le serveur actif.
+- En cas de problème, consulte `~/Library/Logs/KiDashly` et la [notice d’installation](LISEZ-MOI-V6.txt).
 - Pour mettre à jour l’application, relance `bash Installer.command` depuis la nouvelle archive. Pour la désinstaller, lance `bash Desinstaller.command`. Les données et les journaux sont conservés.
+
+## Migration depuis la version 1.0
+
+Le changement de nom est disponible sur la branche principale après la publication de la version 1.0. Les anciens dossiers ne sont pas déplacés automatiquement.
+
+1. Sauvegarde le dossier de données de la version 1.0 dans Documents. Si le serveur tourne dans Terminal, arrête-le avec Ctrl+C. Pour une installation native, lance `bash Desinstaller.command` **depuis les sources de la version 1.0** pour retirer les anciens services sans effacer tes données.
+2. Dans Finder, renomme l’ancien dossier de données en `KiDashly` dans Documents. Pour conserver l’historique des journaux au même endroit, fais de même dans `~/Library/Logs`. Si un dossier KiDashly existe déjà, sauvegarde les deux dossiers et compare leur contenu avant toute fusion.
+3. Lance `bash Installer.command` depuis les nouvelles sources. Vérifie tes catégories dans l’éditeur, puis enregistre pour régénérer la page locale. Si ton navigateur utilise le fichier exporté, actualise son chemin vers `~/Documents/KiDashly/home.html`.
+
+Pour un lancement personnalisé, les variables du serveur sont désormais `KIDASHLY_HOME` (dossier de données) et `KIDASHLY_NO_BROWSER` (désactivation de l’ouverture automatique).

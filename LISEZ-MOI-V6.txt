@@ -1,6 +1,6 @@
-FAVORISMAC V6 — Installation macOS
+KiDashly — Installation macOS
 
-1. Sauvegarder ~/Documents/FavorisMac et arrêter la V5 (Ctrl+C dans le Terminal).
+1. Pour une installation existante, suivre la migration du README avant de continuer.
 2. Prérequis : Python 3.8+ et outils de ligne de commande Apple (xcode-select --install).
    Sur Mac, installer Python depuis python.org si nécessaire. Une installation Python
    stable est préférable (éviter un environnement virtuel temporaire).
@@ -14,13 +14,13 @@ Les deux LaunchAgents démarrent à l’ouverture de session de cet utilisateur.
 Le serveur tourne sans Terminal, redémarre automatiquement après un crash et reste
 limité à 127.0.0.1. Arrêter via le menu décharge le service pour la session en cours;
 il sera relancé à la prochaine ouverture de session. Quitter le menu ne stoppe pas
-le serveur. Pour rouvrir le menu : ~/Applications/FavorisMac.app (Finder).
+le serveur. Pour rouvrir le menu : ~/Applications/KiDashly.app (Finder).
 
 Éditeur : http://127.0.0.1:8765/
 Publication : http://127.0.0.1:8765/live
-Données inchangées : ~/Documents/FavorisMac
-Code installé : ~/Library/Application Support/FavorisMac
-Journaux : ~/Library/Logs/FavorisMac
+Données : ~/Documents/KiDashly
+Code installé : ~/Library/Application Support/KiDashly
+Journaux : ~/Library/Logs/KiDashly
 
 Si macOS refuse l’accès au dossier Documents au processus Python lancé en arrière-plan,
 consulter les journaux et Réglages système > Confidentialité et sécurité > Fichiers

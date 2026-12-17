@@ -4,7 +4,7 @@ import Darwin
 final class MenuApp: NSObject, NSApplicationDelegate {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     let status = NSMenuItem(title: "Vérification…", action: nil, keyEquivalent: "")
-    let service = "local.favorismac.server"
+    let service = "local.kidashly.server"
     let base = "http://127.0.0.1:8765"
     var busy = false
     var timer: Timer?
@@ -12,7 +12,7 @@ final class MenuApp: NSObject, NSApplicationDelegate {
     var plist: String { NSHomeDirectory() + "/Library/LaunchAgents/" + service + ".plist" }
     func applicationDidFinishLaunching(_ notification: Notification) {
         item.button?.title = "★"
-        item.button?.toolTip = "FavorisMac"
+        item.button?.toolTip = "KiDashly"
         let menu = NSMenu()
         menu.autoenablesItems = false
         status.isEnabled = false
@@ -43,7 +43,7 @@ final class MenuApp: NSObject, NSApplicationDelegate {
         req.httpMethod = "GET"
         URLSession.shared.dataTask(with: req) { [weak self] data, response, _ in
             let json = data.flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any]
-            let ok = (response as? HTTPURLResponse)?.statusCode == 200 && json?["app"] as? String == "FavorisMac"
+            let ok = (response as? HTTPURLResponse)?.statusCode == 200 && json?["app"] as? String == "KiDashly"
             DispatchQueue.main.async { guard let self = self, !self.busy else { return }; self.status.title = ok ? "Serveur actif" : "Serveur indisponible"; self.item.button?.title = ok ? "★" : "☆" }
         }.resume()
     }
@@ -72,8 +72,8 @@ final class MenuApp: NSObject, NSApplicationDelegate {
     @objc func live() { NSWorkspace.shared.open(URL(string: base + "/live")!) }
     @objc func editor() { NSWorkspace.shared.open(URL(string: base + "/")!) }
     @objc func copyURL() { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(base + "/live", forType: .string) }
-    @objc func dataFolder() { NSWorkspace.shared.open(URL(fileURLWithPath: NSHomeDirectory() + "/Documents/FavorisMac")) }
-    @objc func logFolder() { NSWorkspace.shared.open(URL(fileURLWithPath: NSHomeDirectory() + "/Library/Logs/FavorisMac")) }
+    @objc func dataFolder() { NSWorkspace.shared.open(URL(fileURLWithPath: NSHomeDirectory() + "/Documents/KiDashly")) }
+    @objc func logFolder() { NSWorkspace.shared.open(URL(fileURLWithPath: NSHomeDirectory() + "/Library/Logs/KiDashly")) }
     @objc func quit() { NSApp.terminate(nil) }
 }
 let app = NSApplication.shared

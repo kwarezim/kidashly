@@ -1,8 +1,12 @@
 # Historique des versions de KiDashly
 
+## À paraître
+
+- L’application, les services macOS et les dossiers de données et de journaux utilisent désormais le nom KiDashly. Pour reprendre une installation 1.0, consulte la [procédure de migration](README.md#migration-depuis-la-version-10).
+
 ## [1.0](https://github.com/kwarezim/kidashly/releases/tag/v1.0) — 17 décembre 2026
 
-Première version publiée sous le nom KiDashly. Elle reprend les fonctionnalités développées sous le nom FavorisMac et conserve le dossier de données existant.
+Première version publiée de KiDashly.
 
 ### Organisation des favoris
 

@@ -6,7 +6,7 @@ HOSTS=('https://api.iconify.design','https://api.simplesvg.com','https://api.uni
 NAME=re.compile(r'[a-z0-9-]+:[a-z0-9-]+')
 
 def fetch(url, limit=3_000_000, timeout=5):
- req=urllib.request.Request(url,headers={'User-Agent':'FavorisMac/2.0','Accept':'*/*'})
+ req=urllib.request.Request(url,headers={'User-Agent':'KiDashly/1.0','Accept':'*/*'})
  with urllib.request.urlopen(req,timeout=timeout) as r:
   b=r.read(limit+1)
   if len(b)>limit: raise ValueError('Image ou réponse trop volumineuse')

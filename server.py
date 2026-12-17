@@ -4,7 +4,7 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from enhancements import Icons, parse_bookmarks, local_image, data_image, fetch, svg_clean
 ROOT=Path(__file__).resolve().parent
-DATA=Path(os.environ.get('FAVORIS_HOME',str(Path.home()/'Documents'/'FavorisMac'))).expanduser(); DATA.mkdir(parents=True,exist_ok=True)
+DATA=Path(os.environ.get('KIDASHLY_HOME',str(Path.home()/'Documents'/'KiDashly'))).expanduser(); DATA.mkdir(parents=True,exist_ok=True)
 CAT=DATA/'categories'; CAT.mkdir(exist_ok=True)
 ICONS=Icons(DATA/'icons')
 LOCK=threading.RLock()
@@ -58,13 +58,13 @@ class H(BaseHTTPRequestHandler):
  def do_GET(self):
   try:
    u=urllib.parse.urlsplit(self.path)
-   if u.path=='/api/health': return self.js({'app':'FavorisMac','version':6})
+   if u.path=='/api/health': return self.js({'app':'KiDashly','version':6})
    if u.path=='/': return self.out((ROOT/'editor.html').read_bytes(),'text/html; charset=utf-8')
    if u.path=='/api/data':
     with LOCK: return self.js({'data':load(),'folder':str(DATA),'published':live_page() is not None})
    if u.path in ('/live','/live/'):
     b=live_page()
-    if b is None: return self.out('<!doctype html><meta charset=utf-8><title>FavorisMac</title><p>Aucune publication. Enregistrez vos favoris dans l’éditeur.</p><script>setTimeout(()=>location.reload(),3000)</script>','text/html; charset=utf-8')
+    if b is None: return self.out('<!doctype html><meta charset=utf-8><title>KiDashly</title><p>Aucune publication. Enregistrez vos favoris dans l’éditeur.</p><script>setTimeout(()=>location.reload(),3000)</script>','text/html; charset=utf-8')
     return self.out(live_render(b),'text/html; charset=utf-8')
    if u.path=='/api/live-version':
     b=live_page(); return self.js({'version':live_version(b) if b is not None else None})
@@ -103,5 +103,5 @@ class H(BaseHTTPRequestHandler):
   except Exception as e: self.js({'error':str(e)},500)
 if __name__=='__main__':
  server=ThreadingHTTPServer(('127.0.0.1',8765),H); url='http://127.0.0.1:8765'; print('Éditeur : '+url+'\nLecture seule : '+url+'/live\nDonnées : '+str(DATA),flush=True); 
- if not os.environ.get('FAVORIS_NO_BROWSER'): threading.Timer(.5,lambda:webbrowser.open(url)).start()
+ if not os.environ.get('KIDASHLY_NO_BROWSER'): threading.Timer(.5,lambda:webbrowser.open(url)).start()
  server.serve_forever()

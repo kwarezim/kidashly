@@ -1,12 +1,10 @@
-FAVORISMAC — version 6 (voir LISEZ-MOI-V6.txt pour installation native)
+KiDashly — guide (voir LISEZ-MOI-V6.txt pour installation native)
 
 MISE À JOUR
-1. Fermer la V1 (Ctrl+C dans le Terminal).
-2. Sauvegarder ~/Documents/FavorisMac avant toute migration.
-3. Décompresser ce ZIP dans un nouveau dossier et lancer Lancer.command.
+1. Suivre la procédure de migration du README pour reprendre les données existantes.
+2. Décompresser ce ZIP dans un nouveau dossier et lancer Lancer.command.
    Si macOS bloque le double-clic : dans Terminal, taper bash suivi d'un espace,
-   glisser Lancer.command dans Terminal puis Entrée. Python 3 est nécessaire.
-4. Le navigateur ouvre http://127.0.0.1:8765. Les Markdown de la V1 sont relus
+3. Le navigateur ouvre http://127.0.0.1:8765. Garder le Terminal ouvert pour éditer.
    automatiquement (même dossier de données). Garder le Terminal ouvert pour éditer.
 
 ICÔNES
@@ -32,7 +30,7 @@ ICÔNES
 IMPORT START.ME
 Dans Start.me : icône utilisateur > Account details > Data > Exports > sélectionner
 les pages > Export > Export bookmarks > Download (fichier HTML).
-Dans FavorisMac : Importer Start.me / HTML > sélectionner le fichier > choisir
+Dans KiDashly : Importer Start.me / HTML > sélectionner le fichier > choisir
 Fusionner ou Remplacer > Analyser et importer > confirmer > Enregistrer.
 Les dossiers imbriqués deviennent des catégories dont le nom contient le chemin.
 Les noms, URL, descriptions et images présentes dans l'export sont repris lorsque
@@ -44,9 +42,9 @@ UTILISATION
 • + dans le cadre : créer un favori. Survoler puis cliquer sur le crayon pour modifier.
 • Glisser le titre pour déplacer un cadre, glisser le coin inférieur droit pour
   redimensionner. Une collision annule le déplacement.
-• Enregistrer : écrit ~/Documents/FavorisMac/categories/*.md et configuration.md.
+• Enregistrer : écrit ~/Documents/KiDashly/categories/*.md et configuration.md.
 • Relire Markdown : recharge les données. Conserver la structure des métadonnées JSON.
-• Exporter HTML : produit ~/Documents/FavorisMac/home.html. Copier son URL file://
+• Exporter HTML : produit ~/Documents/KiDashly/home.html. Copier son URL file://
   dans les paramètres de page d'accueil du navigateur. Réexporter après modification.
 • Les données restent locales, sauf les téléchargements d'icônes demandés.
 • Les licences des collections d'icônes s'appliquent (consulter le catalogue source).
