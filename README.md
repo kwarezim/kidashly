@@ -13,7 +13,17 @@ KiDashly transforme tes favoris en page d’accueil personnalisée sur Mac. Tu o
 
 Tu utilises la version 1.0 ? Consulte la [procédure de migration](#migration-depuis-la-version-10) avant l’installation.
 
-## Installer sur macOS
+## Application de bureau macOS (1.1)
+
+Sur Mac Apple Silicon (macOS 13 ou ultérieur), décompresse `KiDashly-1.1-macOS-arm64.zip` et place `KiDashly.app` dans Applications. Ne remplace pas l’ancien menu dans ton dossier Applications personnel. La signature est locale, sans notarisation Apple : macOS peut bloquer une copie téléchargée.
+
+La fenêtre AppKit intègre l’éditeur via WebKit. Python est embarqué. Aucun service n’est installé au démarrage : le serveur sur le port 8767 fonctionne uniquement pendant l’utilisation de l’application. La [publication de bureau](http://127.0.0.1:8767/live) s’ouvre dans le navigateur.
+
+Les données sont séparées dans `~/Documents/KiDashly Desktop`. Pour reprendre tes favoris, ferme l’application et copie le contenu de ta sauvegarde dans ce dossier **vide** avant de la rouvrir. Les deux installations ne se synchronisent pas.
+
+Pour reconstruire l’archive depuis les sources avec les outils Apple et Python 3.10 : crée un environnement avec `python3 -m venv .venv`, installe `.venv/bin/python -m pip install pyinstaller==6.22.3`, puis lance `bash Release.command`. L’archive est produite dans `dist` pour l’architecture du Mac de compilation.
+
+## Installer le menu et le serveur permanent sur macOS
 
 Il te faut Python 3.8 ou plus récent et les outils en ligne de commande Apple. Si ces outils manquent, lance `xcode-select --install` dans Terminal.
 

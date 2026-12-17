@@ -4,6 +4,8 @@
 
 ### Nouveautés
 
+- Nouvelle application de bureau macOS avec fenêtre AppKit, éditeur intégré via WebKit et serveur Python embarqué. Elle fonctionne indépendamment du menu permanent, sur le port 8767, avec ses propres données.
+
 - Les catégories adaptent leur hauteur au contenu et remontent dans leurs colonnes, avec 5 px d’espacement horizontal et vertical. La disposition se recalcule après une recherche, un repli ou un redimensionnement de la fenêtre.
 - Les [galeries](README.md#galeries) acceptent plusieurs images, en ligne ou en colonne. Tu peux modifier leur ordre, les retirer et ouvrir chaque original dans une fenêtre intégrée.
 - Les images des galeries sont enregistrées dans le sous-dossier `images` des données, sans dupliquer les fichiers identiques. L’export HTML reste autonome.
