@@ -1,8 +1,16 @@
-# KiDashly 1.1
+# KiDashly 1.2
 
 KiDashly transforme tes favoris en page d’accueil personnalisée sur Mac. Tu organises tes liens dans un éditeur web local, puis tu choisis entre une page qui se met à jour à chaque enregistrement et un fichier HTML autonome.
 
 [Versions sur GitHub](https://github.com/kwarezim/kidashly/releases) · [Historique des nouveautés](CHANGELOG.md) · [Licence MIT](LICENSE)
+
+## Nouveautés de la version 1.2
+
+- **[Médiathèque](#médiathèque)** : retrouve les images et icônes utilisées, remplace-les partout ou supprime les fichiers inutilisés.
+- **[Blocs HTML](#blocs-html-et-calendriers)** : intègre une iframe HTTPS, prévisualise son contenu et règle ses dimensions.
+- **[Google Agenda](#google-agenda-privé-sur-mac)** : affiche plusieurs calendriers privés en lecture seule, au mois, à la semaine ou en liste. La connexion nécessite un client OAuth Google Cloud.
+
+Pour mettre à jour l’application de bureau 1.1, enregistre tes modifications, quitte KiDashly avec ⌘Q et remplace uniquement l’application. Le dossier de données reste inchangé.
 
 ## Nouveautés de la version 1.1
 
@@ -13,9 +21,9 @@ KiDashly transforme tes favoris en page d’accueil personnalisée sur Mac. Tu o
 
 Tu utilises la version 1.0 ? Consulte la [procédure de migration](#migration-depuis-la-version-10) avant l’installation.
 
-## Application de bureau macOS (1.1)
+## Application de bureau macOS (1.2)
 
-Sur Mac Apple Silicon (macOS 13 ou ultérieur), décompresse `KiDashly-1.1-macOS-arm64.zip` et place `KiDashly.app` dans Applications. Ne remplace pas l’ancien menu dans ton dossier Applications personnel. La signature est locale, sans notarisation Apple : macOS peut bloquer une copie téléchargée.
+Sur Mac Apple Silicon (macOS 13 ou ultérieur), décompresse `KiDashly-1.2-macOS-arm64.zip` et place `KiDashly.app` dans Applications. Ne remplace pas l’ancien menu dans ton dossier Applications personnel. La signature est locale, sans notarisation Apple : macOS peut bloquer une copie téléchargée.
 
 La fenêtre AppKit intègre l’éditeur via WebKit. Python est embarqué. Aucun service n’est installé au démarrage : le serveur sur le port 8767 fonctionne uniquement pendant l’utilisation de l’application. La [publication de bureau](http://127.0.0.1:8767/live) s’ouvre dans le navigateur.
 
@@ -48,11 +56,49 @@ Pour tester en parallèle de l’application installée, lance `bash Lancer.comm
 
 Le serveur écoute uniquement sur `127.0.0.1`. La page locale masque les commandes de modification, mais l’éditeur reste accessible sur le même Mac. Le téléchargement d’icônes et la consultation des sites liés peuvent nécessiter une connexion Internet.
 
+## Google Agenda privé sur Mac
+
+Utilise **＋ Google Agenda** plutôt qu’une iframe pour ton calendrier familial. Le bloc lit les événements avec l’API Google Calendar, sans rendre l’agenda public. Un seul compte est connecté par dossier de données.
+
+### Configuration initiale
+
+1. Dans [Google Cloud](https://console.cloud.google.com/), crée ou choisis un projet et [active Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com).
+2. Dans [Google Auth Platform](https://console.cloud.google.com/auth/overview), configure le nom de l’application et les adresses de contact. Pour un compte personnel, choisis une audience externe. En mode test, ajoute ton adresse Google aux utilisateurs tests.
+3. Dans **Accès aux données**, ajoute les deux [autorisations de lecture](https://developers.google.com/workspace/calendar/api/auth) : `https://www.googleapis.com/auth/calendar.calendarlist.readonly` et `https://www.googleapis.com/auth/calendar.events.readonly`.
+4. Dans [Clients](https://console.cloud.google.com/auth/clients), crée un client OAuth **Application de bureau** (pas « Application Web »). Télécharge son JSON et garde-le privé. Aucune adresse de redirection n’est à saisir.
+5. Dans KiDashly, clique sur **＋ Google Agenda**, sélectionne le JSON puis **Se connecter avec Google**. Dans le navigateur du même Mac, choisis le compte ayant accès aux calendriers souhaités et accorde les deux autorisations. Laisse KiDashly ouvert et reviens au formulaire après confirmation.
+6. Coche les agendas, règle le nom, la couleur, la largeur, la hauteur maximale et la vue par défaut. Clique sur **Valider**, puis **Enregistrer**. Si tu avais un bloc iframe, retire-le après avoir vérifié le nouveau bloc.
+
+### Fonctionnement et confidentialité
+
+Les vues mois, semaine et liste (30 jours) utilisent le fuseau du Mac. Les couleurs des événements distinguent les agendas. La mise à jour est automatique toutes les cinq minutes ou manuelle avec ↻. L’éditeur et la page live nécessitent le serveur et Internet. Toute personne ayant accès à ces pages locales sur ce Mac peut consulter les événements. L’export autonome ne contient qu’un lien vers Google Agenda pour ce bloc.
+
+Les réglages et identifiants des agendas sont sauvegardés en Markdown. Les événements ne sont pas enregistrés sur disque par KiDashly. Le secret client et le jeton de renouvellement sont conservés dans le trousseau macOS, pas dans les sauvegardes. Une restauration sur un autre Mac nécessite une nouvelle connexion.
+
+Dans les réglages du bloc, **Reconnecter** renouvelle le consentement et **Déconnecter** efface l’autorisation locale de tous les blocs de cette installation. Pour révoquer également l’accès chez Google, consulte [les connexions de ton compte](https://myaccount.google.com/connections). Pour un projet externe en mode test, [Google limite le jeton de renouvellement à sept jours](https://developers.google.com/identity/protocols/oauth2#expiration) pour ces autorisations.
+
+## Blocs HTML et calendriers
+
+Clique sur **＋ HTML**, donne un nom au bloc et colle le code d’intégration fourni par le site. Pour Google Agenda, utilise l’iframe de la rubrique « Intégrer l’agenda ». Choisis la couleur et la largeur en colonnes, puis clique sur **Actualiser l’aperçu**, **Valider** et **Enregistrer**. La roue dentée permet de modifier ces réglages.
+
+Le texte détermine sa propre hauteur. Chaque iframe remplit la largeur disponible et conserve par défaut les proportions indiquées dans son code (800 × 600 par défaut). Pour garder un calendrier lisible dans une colonne étroite, saisis une hauteur en pixels. Efface cette valeur pour revenir en mode automatique.
+
+Le bloc accepte du HTML de présentation (titres, texte, listes, tableaux), des liens, des images et des iframes HTTPS. Les scripts collés, gestionnaires d’événements et attributs non pris en charge sont ignorés. Les contenus distants nécessitent une connexion, même après export. Certains sites bloquent l’intégration ou nécessitent une session ouverte. L’adresse de l’iframe figure dans les sauvegardes et l’export : vérifie-la avant de les partager.
+
 ## Galeries
 
 Clique sur **＋ Image**, choisis une ou plusieurs images (3 Mo maximum chacune), puis sélectionne l’alignement vertical ou horizontal. La roue dentée permet de compléter ou réorganiser la galerie. Clique sur une miniature pour voir l’original.
 
 Après **Enregistrer**, les fichiers sont dans le sous-dossier `images` du dossier de données. Les catégories Markdown y font référence par nom de fichier. Sauvegarde et restaure le dossier de données entier, images comprises. Les images identiques partagent un fichier ; retirer une image du bloc ne supprime pas le fichier. L’export HTML reste autonome.
+
+## Médiathèque
+
+Dans l’éditeur, clique sur **Médiathèque** pour consulter les médias enregistrés. La recherche porte sur les fichiers, les catégories et les favoris. Les copies identiques sont regroupées. Les catalogues JSON complets et les initiales générées automatiquement ne sont pas inclus.
+
+- **Remplacer** change toutes les utilisations du média dans l’éditeur. Pour ne modifier qu’un emplacement, utilise le formulaire du favori ou de la galerie. Clique ensuite sur **Enregistrer**.
+- **Inutilisés** affiche les fichiers des galeries et du cache Iconify sans référence dans les données enregistrées ni dans l’éditeur ouvert. **Supprimer** efface définitivement les fichiers indiqués après confirmation. Les icônes uniquement intégrées au Markdown n’ont pas de fichier séparé à nettoyer.
+
+Les exports HTML existants conservent leurs propres copies. Relance l’export pour actualiser ces pages.
 
 ## Données et maintenance
 

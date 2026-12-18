@@ -1,5 +1,19 @@
 # Historique des versions de KiDashly
 
+## 1.2 — 18 décembre 2026
+
+### Nouveautés
+
+- Bloc Google Agenda en lecture seule : authentification OAuth dans le navigateur, autorisations dans le trousseau macOS, sélection de plusieurs calendriers, vues mois/semaine/liste et actualisation toutes les cinq minutes. [Configuration Google Cloud](README.md#google-agenda-privé-sur-mac) nécessaire. Les événements ne sont pas inclus dans l’export autonome.
+
+- Nouveau bloc HTML avec aperçu, couleur, largeur en colonnes et intégration d’iframes HTTPS (par exemple Google Agenda). La hauteur des cadres suit leurs proportions ou une valeur personnalisée en pixels.
+
+- La médiathèque recense les images des galeries, les icônes intégrées aux favoris et les SVG du cache Iconify. Elle affiche les usages et permet de remplacer un média partout ou de supprimer ses fichiers inutilisés après confirmation.
+
+### Correctifs
+
+- Le serveur et la fenêtre macOS autorisent les intégrations HTTPS. Un lien permet d’ouvrir le contenu dans le navigateur et un message signale les blocages dus à la politique de sécurité du serveur.
+
 ## 1.1 — 17 décembre 2026
 
 ### Nouveautés

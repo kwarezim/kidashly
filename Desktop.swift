@@ -103,6 +103,11 @@ final class Desktop: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigation
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = navigationAction.request.url else { decisionHandler(.cancel); return }
+        if navigationAction.targetFrame?.isMainFrame == false {
+            decisionHandler(url.scheme == "https" || url.absoluteString == "about:blank" ? .allow : .cancel)
+            return
+        }
+        guard navigationAction.sourceFrame.isMainFrame else { decisionHandler(.cancel); return }
         if navigationAction.targetFrame != nil && url.absoluteString == base + "/" {
             decisionHandler(.allow); return
         }

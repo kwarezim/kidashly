@@ -7,7 +7,7 @@ app="$work/KiDashly.app"
 bin="$app/Contents/MacOS"
 mkdir -p "$bin" dist
 version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)
-archive="dist/KiDashly-$version-macOS-$(uname -m).zip"
+archive="dist/KiDashly-$version${RELEASE_SUFFIX:-}-macOS-$(uname -m).zip"
 cp Info.plist "$app/Contents/"
 /usr/libexec/PlistBuddy -c 'Delete LSUIElement' "$app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set CFBundleIdentifier local.kidashly.desktop' "$app/Contents/Info.plist"

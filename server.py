@@ -2,6 +2,7 @@
 import base64, json, re, os, uuid, hashlib, webbrowser, threading, urllib.request, urllib.parse
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from google_agenda import Agenda
 from enhancements import Icons, parse_bookmarks, local_image, data_image, fetch, svg_clean
 ROOT=Path(__file__).resolve().parent
 PORT=8765
@@ -17,6 +18,7 @@ DATA=Path(os.environ.get('KIDASHLY_HOME',str(Path.home()/'Documents'/folder))).e
 CAT=DATA/'categories'; CAT.mkdir(exist_ok=True)
 ICONS=Icons(DATA/'icons')
 LOCK=threading.RLock()
+AGENDA=Agenda(DATA)
 def live_version(b): return hashlib.sha256(b).hexdigest()
 def live_page():
  p=DATA/'live.html'
@@ -90,18 +92,59 @@ def load():
    l=json.loads(m[3]) if m[3] else {}; l.update(name=unesc(m[1]),url=m[2]); l.setdefault('id',str(uuid.uuid4())); c['links'].append(l)
   d['categories'].append(c)
  return d
+def media_files():
+ # Seuls les fichiers créés par store_picture et Icons.get sont gérés ici.
+ for folder,pattern in ((IMAGES,r'[0-9a-f]{64}\.(png|jpg|gif|webp|svg|ico)'),
+                        (ICONS.folder,r'[a-z0-9-]+__[a-z0-9-]+\.svg')):
+  if folder.is_symlink(): raise ValueError('Dossier média non autorisé')
+  for path in sorted(folder.glob('*')):
+   if re.fullmatch(pattern,path.name) and not path.is_symlink() and path.is_file():
+    yield path
+
+def media_inventory():
+ entries={}
+ def register(src):
+  raw=base64.b64decode(src.split(',',1)[1])
+  key=hashlib.sha256(raw).hexdigest()
+  return entries.setdefault(key,dict(id=key,size=len(raw),src=src,files=[],uses=[]))
+ for path in media_files():
+  src=data_image(path.read_bytes(),'image/svg+xml' if path.suffix=='.svg' else '')
+  register(src)['files'].append(path.relative_to(DATA).as_posix())
+ saved=load()
+ if saved is None and any(CAT.glob('*.md')):
+  raise ValueError('Configuration manquante : impossible de vérifier les usages.')
+ for c in (saved or {}).get('categories',[]):
+  for i,src in enumerate(c.get('images',[])):
+   register(src)['uses'].append(f"{c['name']} · image {i+1}")
+  for link in c['links']:
+   src=link.get('icon','')
+   if src.startswith('data:image/'):
+    register(src)['uses'].append(f"{c['name']} › {link['name']}")
+ return entries
+
+def delete_media(key):
+ # Recalcul sous LOCK : ne jamais accepter un chemin ou un compteur du client.
+ entry=media_inventory().get(key)
+ if not entry or not entry['files']: raise ValueError('Fichier introuvable')
+ if entry['uses']: raise ValueError('Média encore utilisé. Actualise la médiathèque.')
+ for name in entry['files']:
+  (DATA/name).unlink()
+
 class H(BaseHTTPRequestHandler):
  def out(self,b,typ='application/json',status=200):
   if isinstance(b,str): b=b.encode()
-  self.send_response(status); self.send_header('Content-Type',typ); self.send_header('Content-Length',str(len(b))); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: http: https:; connect-src 'self'; base-uri 'none'; form-action 'none'"); self.end_headers(); self.wfile.write(b)
+  self.send_response(status); self.send_header('Content-Type',typ); self.send_header('Content-Length',str(len(b))); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: http: https:; frame-src https:; connect-src 'self'; base-uri 'none'; form-action 'none'"); self.end_headers(); self.wfile.write(b)
  def js(self,obj,status=200): self.out(json.dumps(obj,ensure_ascii=False),status=status)
  def do_GET(self):
   try:
    u=urllib.parse.urlsplit(self.path)
-   if u.path=='/api/health': return self.js({'app':'KiDashly','version':7,'release':'1.1'})
+   if u.path=='/api/health': return self.js({'app':'KiDashly','version':8,'release':'1.2'})
    if u.path=='/': return self.out((ROOT/'editor.html').read_bytes(),'text/html; charset=utf-8')
    if u.path=='/api/data':
     with LOCK: return self.js({'data':load(),'folder':str(DATA),'published':live_page() is not None})
+   if u.path=='/api/media':
+    with LOCK: entries=list(media_inventory().values())
+    return self.js({'items':entries})
    if u.path in ('/live','/live/'):
     b=live_page()
     if b is None: return self.out('<!doctype html><meta charset=utf-8><title>KiDashly</title><p>Aucune publication. Enregistrez vos favoris dans l’éditeur.</p><script>setTimeout(()=>location.reload(),3000)</script>','text/html; charset=utf-8')
@@ -113,7 +156,9 @@ class H(BaseHTTPRequestHandler):
     q=urllib.parse.parse_qs(u.query); return self.js(ICONS.search(q.get('q',[''])[0],q.get('prefix',[''])[0]))
    if u.path=='/api/collections': return self.js({'prefixes':ICONS.collections()})
    if u.path=='/api/icon':
-    name=urllib.parse.parse_qs(u.query).get('name',[''])[0]; return self.out(ICONS.get(name),'image/svg+xml')
+    name=urllib.parse.parse_qs(u.query).get('name',[''])[0]
+    with LOCK: icon=ICONS.get(name)
+    return self.out(icon,'image/svg+xml')
    self.js({'error':'Introuvable'},404)
   except Exception as e: self.js({'error':str(e)},500)
  def do_POST(self):
@@ -121,6 +166,13 @@ class H(BaseHTTPRequestHandler):
    if self.headers.get('Origin') not in (f'http://127.0.0.1:{self.server.server_port}',f'http://localhost:{self.server.server_port}'): return self.js({'error':'Origine refusée'},403)
    n=int(self.headers.get('Content-Length',0)); assert 0<n<100_000_000
    d=json.loads(self.rfile.read(n))
+   if self.path.startswith('/api/agenda/'):
+    if self.headers.get('Host') not in ('127.0.0.1:%d'%self.server.server_port,'localhost:%d'%self.server.server_port):
+     return self.js({'error':'Hôte refusé'},403)
+    return self.js(AGENDA.handle(self.path.split('/')[-1],d))
+   if self.path=='/api/media/delete':
+    with LOCK: delete_media(d['id'])
+    return self.js({'ok':True})
    if self.path=='/api/import': return self.js(parse_bookmarks(d['html']))
    if self.path=='/api/download-collection': return self.js(ICONS.download(d['prefix']))
    if self.path=='/api/collection': return self.js(ICONS.install(d))

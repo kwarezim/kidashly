@@ -27,7 +27,7 @@ cp Info.plist "$TMP/KiDashly.app/Contents/Info.plist"
 codesign --force --sign - "$TMP/KiDashly.app"
 DOMAIN="gui/$(id -u)"
 for LABEL in local.kidashly.menu local.kidashly.server; do launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true; done
-cp server.py enhancements.py editor.html "$SUP/"
+cp server.py enhancements.py google_agenda.py editor.html "$SUP/"
 if [[ -d "$APP" ]]; then rm -rf "$APP"; fi
 mv "$TMP/KiDashly.app" "$APP"
 "$PY" - "$PY" "$SUP" "$APP" "$AG" "$LOG" <<'PYCODE'
