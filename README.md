@@ -1,16 +1,26 @@
-# KiDashly 1.2
+# KiDashly 2.0
 
 KiDashly transforme tes favoris en page d’accueil personnalisée sur Mac. Tu organises tes liens dans un éditeur web local, puis tu choisis entre une page qui se met à jour à chaque enregistrement et un fichier HTML autonome.
 
 [Versions sur GitHub](https://github.com/kwarezim/kidashly/releases) · [Historique des nouveautés](CHANGELOG.md) · [Licence MIT](LICENSE)
+
+## Nouveautés de la version 2.0 — 18 décembre 2026
+
+- Organise plusieurs [espaces de travail](#espaces-de-travail) indépendants. Modifie leur nom, change leur ordre et restaure un espace supprimé.
+- Ajoute un bloc **＋ Flux RSS** ou ouvre **Lecteur RSS**. Les blocs d’un même espace partagent les abonnements, les articles, les notes et les états de lecture.
+- Choisis parmi six présentations, règle la hauteur du bloc et le nombre initial d’articles. En bas de la liste, 10 non lus supplémentaires se chargent automatiquement.
+- Dans l’éditeur et la vue Live, **✓** marque les articles chargés comme lus, **✓✓** traite tout le bloc et **↗** ouvre l’article original. Les deux actions de lecture peuvent être annulées.
+- Importe tes abonnements RSS, Atom et JSON Feed avec OPML, organise-les par dossier et crée des règles ou des recherches enregistrées. Le [guide du lecteur RSS](RSS.md) détaille les notifications, la confidentialité et les sauvegardes.
+
+### Mise à jour vers la version 2.0
+
+Enregistre tes modifications puis quitte KiDashly avec **⌘Q**. Sauvegarde le dossier `~/Documents/KiDashly Desktop` et remplace uniquement l’application par celle de [l’archive macOS](#application-de-bureau-macos-20). Tes données existantes restent dans **Personnel**. Actualise les pages Live ouvertes pour afficher les nouvelles commandes RSS.
 
 ## Nouveautés de la version 1.2
 
 - **[Médiathèque](#médiathèque)** : retrouve les images et icônes utilisées, remplace-les partout ou supprime les fichiers inutilisés.
 - **[Blocs HTML](#blocs-html-et-calendriers)** : intègre une iframe HTTPS, prévisualise son contenu et règle ses dimensions.
 - **[Google Agenda](#google-agenda-privé-sur-mac)** : affiche plusieurs calendriers privés en lecture seule, au mois, à la semaine ou en liste. La connexion nécessite un client OAuth Google Cloud.
-
-Pour mettre à jour l’application de bureau 1.1, enregistre tes modifications, quitte KiDashly avec ⌘Q et remplace uniquement l’application. Le dossier de données reste inchangé.
 
 ## Nouveautés de la version 1.1
 
@@ -21,11 +31,11 @@ Pour mettre à jour l’application de bureau 1.1, enregistre tes modifications,
 
 Tu utilises la version 1.0 ? Consulte la [procédure de migration](#migration-depuis-la-version-10) avant l’installation.
 
-## Application de bureau macOS (1.2)
+## Application de bureau macOS (2.0)
 
-Sur Mac Apple Silicon (macOS 13 ou ultérieur), décompresse `KiDashly-1.2-macOS-arm64.zip` et place `KiDashly.app` dans Applications. Ne remplace pas l’ancien menu dans ton dossier Applications personnel. La signature est locale, sans notarisation Apple : macOS peut bloquer une copie téléchargée.
+Sur Mac Apple Silicon (macOS 13 ou ultérieur), décompresse `KiDashly-2.0-macOS-arm64.zip` et place `KiDashly.app` dans Applications. Ne remplace pas l’ancien menu dans ton dossier Applications personnel. La signature est locale, sans notarisation Apple : macOS peut bloquer une copie téléchargée.
 
-La fenêtre AppKit intègre l’éditeur via WebKit. Python est embarqué. Aucun service n’est installé au démarrage : le serveur sur le port 8767 fonctionne uniquement pendant l’utilisation de l’application. La [publication de bureau](http://127.0.0.1:8767/live) s’ouvre dans le navigateur.
+La fenêtre AppKit intègre l’éditeur via WebKit. Python est embarqué. Aucun service n’est installé au démarrage. Pour continuer à actualiser les flux après fermeture de la fenêtre, active le maintien dans la barre des menus. **⌘Q** arrête le serveur local. La [vue Live](http://127.0.0.1:8767/live) s’ouvre dans le navigateur.
 
 Les données sont séparées dans `~/Documents/KiDashly Desktop`. Pour reprendre tes favoris, ferme l’application et copie le contenu de ta sauvegarde dans ce dossier **vide** avant de la rouvrir. Les deux installations ne se synchronisent pas.
 
@@ -43,6 +53,20 @@ L’installateur compile le menu natif Swift/AppKit sur ton Mac. Le menu et le s
 
 Pour tester en parallèle de l’application installée, lance `bash Lancer.command 8766` et ouvre [l’éditeur de test](http://127.0.0.1:8766/). Chaque port différent de 8765 utilise son propre dossier (`~/Documents/KiDashly-test-8766` pour cet exemple), sauf si tu définis explicitement `KIDASHLY_HOME`. Arrête le test avec Ctrl+C.
 
+## Espaces de travail
+
+La barre d’espaces donne accès à **🏠 Personnel**, **💼 Travail**, **💻 Développement**, **🤖 Intelligence artificielle** et **🎬 Multimédia**. Le tableau existant reste dans Personnel, sans déplacement de fichiers. Les modèles ne s’affichent que dans les espaces qui n’ont jamais été enregistrés.
+
+Clique sur **＋ Espace** pour créer un tableau vide. Dans **Gérer les espaces**, modifie les noms et emojis, utilise **↑** et **↓** pour changer l’ordre ou clique sur **Supprimer** pour placer un tableau dans la corbeille. **Valider** applique les modifications dans l’éditeur et sur la page live. **Annuler** les abandonne.
+
+Pour retrouver un tableau supprimé, ouvre **Gérer les espaces → Corbeille**, clique sur **Restaurer**, puis **Valider**. Les données, exports et autorisations restent sur le Mac. La suppression ne libère donc pas d’espace disque. Au moins un tableau doit rester actif. Si tu supprimes le tableau ouvert, KiDashly affiche le premier espace restant.
+
+**Enregistrer** publie uniquement le tableau actif. Avant de changer d’espace, tu peux enregistrer tes modifications, les abandonner ou annuler le changement.
+
+Chaque espace a sa propre adresse dans l’éditeur et sur la page live. Tu peux donc ouvrir deux tableaux dans deux onglets. La page live permet de passer d’un espace à l’autre ; chaque export HTML ne contient que le tableau sélectionné. Les espaces organisent les données, mais ne constituent pas des comptes protégés par mot de passe.
+
+Les autres tableaux sont enregistrés dans `workspaces/<identifiant>/` avec leurs catégories, apparence, médias, catalogues et publications. Sauvegarde le dossier de données entier, y compris `workspaces.json` dès sa création. Les autorisations Google sont distinctes par espace et restent dans le trousseau du Mac.
+
 ## Créer ta première page
 
 1. Ouvre [l’éditeur](http://127.0.0.1:8765/). Crée une catégorie, puis ajoute tes premiers liens. Pour reprendre tes favoris existants, utilise **Importer Start.me / HTML** et choisis de fusionner ou de remplacer les données.
@@ -58,7 +82,7 @@ Le serveur écoute uniquement sur `127.0.0.1`. La page locale masque les command
 
 ## Google Agenda privé sur Mac
 
-Utilise **＋ Google Agenda** plutôt qu’une iframe pour ton calendrier familial. Le bloc lit les événements avec l’API Google Calendar, sans rendre l’agenda public. Un seul compte est connecté par dossier de données.
+Utilise **＋ Google Agenda** plutôt qu’une iframe pour ton calendrier familial. Le bloc lit les événements avec l’API Google Calendar, sans rendre l’agenda public. Un seul compte est connecté par espace.
 
 ### Configuration initiale
 
@@ -75,7 +99,7 @@ Les vues mois, semaine et liste (30 jours) utilisent le fuseau du Mac. Les coule
 
 Les réglages et identifiants des agendas sont sauvegardés en Markdown. Les événements ne sont pas enregistrés sur disque par KiDashly. Le secret client et le jeton de renouvellement sont conservés dans le trousseau macOS, pas dans les sauvegardes. Une restauration sur un autre Mac nécessite une nouvelle connexion.
 
-Dans les réglages du bloc, **Reconnecter** renouvelle le consentement et **Déconnecter** efface l’autorisation locale de tous les blocs de cette installation. Pour révoquer également l’accès chez Google, consulte [les connexions de ton compte](https://myaccount.google.com/connections). Pour un projet externe en mode test, [Google limite le jeton de renouvellement à sept jours](https://developers.google.com/identity/protocols/oauth2#expiration) pour ces autorisations.
+Dans les réglages du bloc, **Reconnecter** renouvelle le consentement et **Déconnecter** efface l’autorisation locale de tous les blocs de cet espace. Pour révoquer également l’accès chez Google, consulte [les connexions de ton compte](https://myaccount.google.com/connections). Pour un projet externe en mode test, [Google limite le jeton de renouvellement à sept jours](https://developers.google.com/identity/protocols/oauth2#expiration) pour ces autorisations.
 
 ## Blocs HTML et calendriers
 

@@ -1,7 +1,97 @@
 import AppKit
 import WebKit
+import UserNotifications
 
-final class Desktop: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate {
+final class Desktop: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, NSWindowDelegate, WKScriptMessageHandler, UNUserNotificationCenterDelegate {
+    var statusItem: NSStatusItem?
+    let keepKey = "KeepRSSRunning"
+    var keepRunning: Bool { UserDefaults.standard.bool(forKey: keepKey) }
+
+    @objc func reopen() {
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    @objc func toggleBackground(_ sender: NSMenuItem) {
+        UserDefaults.standard.set(!keepRunning, forKey: keepKey)
+        sender.state = keepRunning ? .on : .off
+        if !keepRunning { reopen() }
+        updateStatusItem()
+    }
+
+    func updateStatusItem() {
+        if let item = statusItem { NSStatusBar.system.removeStatusItem(item); statusItem = nil }
+        guard keepRunning else { return }
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item.button?.title = "✦"
+        item.button?.toolTip = "KiDashly"
+        let menu = NSMenu()
+        menu.addItem(withTitle: "Afficher KiDashly", action: #selector(reopen), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Quitter KiDashly", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        item.menu = menu
+        statusItem = item
+    }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        if keepRunning { sender.orderOut(nil); return false }
+        return true
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        reopen(); return true
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame,
+              message.frameInfo.request.url?.absoluteString.hasPrefix(base + "/") == true,
+              let data = message.body as? [String: Any] else { return }
+        if let filename = data["file"] as? String, ["KiDashly.opml","article.md"].contains(filename),
+           let text = data["text"] as? String {
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = filename
+            panel.beginSheetModal(for: window) { answer in
+                guard answer == .OK, let url = panel.url else { return }
+                do { try text.write(to: url, atomically: true, encoding: .utf8) }
+                catch { NSAlert(error: error).runModal() }
+            }
+            return
+        }
+        let center = UNUserNotificationCenter.current()
+        if data["authorize"] as? Bool == true {
+            center.requestAuthorization(options: [.alert,.sound]) { ok, _ in
+                if !ok { DispatchQueue.main.async {
+                    _ = self.prompt("Notifications refusées. Vérifie les réglages macOS de KiDashly.", confirm: false)
+                }}
+            }
+            return
+        }
+        guard let id = data["id"] as? Int, let path = web.url?.path else { return }
+        let content = UNMutableNotificationContent()
+        content.title = data["title"] as? String ?? "KiDashly"
+        content.body = data["text"] as? String ?? ""
+        content.userInfo = ["article": id, "path": path]
+        center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+        withCompletionHandler completion: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completion([.banner,.list])
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+        withCompletionHandler completion: @escaping () -> Void) {
+        let data = response.notification.request.content.userInfo
+        DispatchQueue.main.async {
+            defer { completion() }
+            guard let id = data["article"] as? Int, let path = data["path"] as? String else { return }
+            if self.web.url?.path == path {
+                self.reopen()
+                self.web.evaluateJavaScript("RSS.open(\(id))")
+            } else if let url = URL(string: self.base + path.trimmingCharacters(in: CharacterSet(charactersIn: "/")).split(separator: "/").map { "/"+String($0) }.joined() + "/live#rss-\(id)") {
+                NSWorkspace.shared.open(url)
+            }
+        }
+    }
     let server = Process()
     let output = Pipe()
     let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1150, height: 760),
@@ -15,6 +105,17 @@ final class Desktop: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigation
         let menu = NSMenu()
         let main = NSMenu(title: "KiDashly")
         menu.addItem(withTitle: "KiDashly", action: nil, keyEquivalent: "").submenu = main
+        let keep = main.addItem(withTitle: "Rester actif à la fermeture de la fenêtre", action: #selector(toggleBackground(_:)), keyEquivalent: "")
+        keep.target = self
+        keep.state = keepRunning ? .on : .off
+        window.delegate = self
+        updateStatusItem()
+        web.configuration.userContentController.add(self, name: "rss")
+        UNUserNotificationCenter.current().delegate = self
+        Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            guard let self = self, self.ready, self.keepRunning, !self.window.isVisible else { return }
+            self.web.evaluateJavaScript("RSS.notify()")
+        }
         main.addItem(withTitle: "Quitter KiDashly", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let edit = NSMenu(title: "Édition")
         menu.addItem(withTitle: "Édition", action: nil, keyEquivalent: "").submenu = edit
@@ -108,7 +209,8 @@ final class Desktop: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigation
             return
         }
         guard navigationAction.sourceFrame.isMainFrame else { decisionHandler(.cancel); return }
-        if navigationAction.targetFrame != nil && url.absoluteString == base + "/" {
+        let editorPath = url.path == "/" || url.path.range(of: "^/w/[a-z0-9-]+/?$", options: .regularExpression) != nil
+        if navigationAction.targetFrame != nil && url.absoluteString.hasPrefix(base + "/") && editorPath {
             decisionHandler(.allow); return
         }
         if ["http","https","mailto"].contains(url.scheme ?? "") { NSWorkspace.shared.open(url) }

@@ -15,7 +15,7 @@ def download_context():
  return context
 
 def fetch(url, limit=3_000_000, timeout=5):
- req=urllib.request.Request(url,headers={'User-Agent':'KiDashly/1.2','Accept':'*/*'})
+ req=urllib.request.Request(url,headers={'User-Agent':'KiDashly/2.0','Accept':'*/*'})
  with urllib.request.urlopen(req,timeout=timeout,context=download_context()) as r:
   b=r.read(limit+1)
   if len(b)>limit: raise ValueError('Image ou réponse trop volumineuse')

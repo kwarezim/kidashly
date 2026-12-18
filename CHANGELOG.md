@@ -1,5 +1,27 @@
 # Historique des versions de KiDashly
 
+## 2.0 — 18 décembre 2026
+
+### Espaces de travail
+
+- Cinq [tableaux indépendants](README.md#espaces-de-travail) sont proposés. Chaque espace possède ses favoris, ses réglages, sa médiathèque, sa connexion Google, ses flux RSS et son export.
+- Création, modification du nom et de l’emoji, réorganisation et navigation dans l’éditeur et la vue Live. La corbeille permet de restaurer un espace supprimé. Le dernier espace est protégé.
+- À la mise à jour, les données existantes restent dans Personnel.
+
+### Lecteur RSS et blocs
+
+- [Abonnements RSS, Atom et JSON Feed](RSS.md), découverte des flux d’un site, dossiers, import et export OPML.
+- Six présentations avec aperçu, hauteur réglable, miniatures adaptées au texte et premier lot configurable. Le défilement charge ensuite 10 non lus à la fois.
+- Lecteur à trois panneaux, recherche plein texte, recherches enregistrées, règles, favoris, annotations, étiquettes et actions groupées avec annulation.
+- Le bouton ↗ ouvre l’article original. La coche ✓ marque les articles chargés comme lus et ✓✓ traite tout le bloc, sans limite de pagination.
+- Correction de la vue Live : les deux coches restent visibles sans survol, même sur les tableaux déjà publiés.
+
+### Données et application macOS
+
+- Base SQLite par espace, sauvegarde et restauration locales, durée de conservation réglable et images distantes désactivées par défaut.
+- Actualisation en arrière-plan, notifications facultatives et option pour rester actif dans la barre des menus après fermeture de la fenêtre.
+- L’export HTML autonome conserve un instantané daté des articles, sans dépendre du serveur.
+
 ## 1.2 — 18 décembre 2026
 
 ### Nouveautés
